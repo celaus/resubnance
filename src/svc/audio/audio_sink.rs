@@ -17,7 +17,6 @@ use rodio::{
     Player,
     cpal::{
         BufferSize,
-        SampleFormat,
         traits::HostTrait,
     },
     decoder,
