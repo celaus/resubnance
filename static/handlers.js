@@ -429,7 +429,7 @@ function renderQueue(queue) {
                         <span class="eq"><i></i><i></i><i></i></span>
                         <span class="queue-label">${escHtml(label)}</span>
 
-                        <span class="delete-track"><a onclick="removeFromQueue(${idx})">&#10060;</a></span>
+                        <span class="delete-track"><a class="delete-icon" onclick="removeFromQueue(${idx})" title="Remove from queue" aria-label="Remove from queue">&#10060;</a></span>
                         ${isDownloading ? '<span class="spinner spinner-sm"></span>' : ""}
                     </div>`;
     })

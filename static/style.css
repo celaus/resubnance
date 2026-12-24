@@ -326,13 +326,28 @@ header {
 .queue-track .delete-track {
     color: var(--text);
     display: inline-flex;
-    align-items: right;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s, visibility 0.15s, color 0.15s;
 }
 
-.queue-track .delete-track:hover {
+.queue-track:hover .delete-track,
+.queue-track:focus-within .delete-track {
+    opacity: 1;
+    visibility: visible;
+}
+
+.queue-track .delete-track .delete-icon {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.queue-track .delete-track:hover,
+.queue-track .delete-track .delete-icon:hover {
     color: var(--danger);
-    display: inline-flex;
-    align-items: right;
 }
 .queue-track.dragging {
     opacity: 0.4;

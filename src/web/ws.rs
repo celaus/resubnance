@@ -178,7 +178,7 @@ where
             },
             WsControlRq::Unknown => WsResponse::with_error_msg("Unknown request"),
         };
-        tracing::debug!(?response, "responsing to client");
+        tracing::trace!(?response, "responding to client");
         let _ = tx.send(WsResponseInternal::Data(response)).await;
     }
 }
