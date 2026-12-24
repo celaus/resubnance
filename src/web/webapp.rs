@@ -1,67 +1,36 @@
-use std::collections::HashMap;
 use std::error::Error;
-use std::{
-    collections::BTreeMap,
-    env,
-    fs,
-    io,
-    path::PathBuf,
-};
-
-use axum::extract::{
-    Path,
-    State,
-};
-use axum::response::{
-    Html,
-    IntoResponse,
-    Response,
-};
-use http::StatusCode;
-use serde::{
-    Deserialize,
-    Serialize,
-};
-use tera::{
-    Context,
-    Tera,
-};
-
-use lazy_static::lazy_static;
+use std::sync::LazyLock;
+use std::{collections::BTreeMap, env, fs, io, path::PathBuf};
 
 use crate::web::WebAppState;
 use crate::{
-    config::{
-        self,
-    },
+    config::{self},
     svc::{
         ServiceFactory,
-        tracks::{
-            MUSIC_FORMAT_EXT,
-            TracklistSourceProvider,
-            subsonic::SubsonicMusicSourceFactory,
-        },
+        tracks::{MUSIC_FORMAT_EXT, TracklistSourceProvider, subsonic::SubsonicMusicSourceFactory},
     },
 };
+use axum::extract::{Path, State};
+use axum::response::{Html, IntoResponse, Response};
+use http::StatusCode;
+use serde::{Deserialize, Serialize};
+use tera::{Context, Tera};
 
-lazy_static! {
-    pub static ref TEMPLATES: Tera = {
-        tracing::debug!("Reading templates...");
-        let mut tera = match Tera::new("templates/*") {
-            Ok(mut t) => {
-                t.register_filter("with_leading_zeros", with_leading_zeros);
-                t
-            },
-            Err(e) => {
-                tracing::error!("Parsing error(s): {}", e);
-                ::std::process::exit(1);
-            }
-        };
-        // tera.autoescape_on(vec![".html", ".sql"]);
-        tera.autoescape_on(vec![]);
-        tera
-    };
-}
+use tera_contrib::{format, filesize_format};
+    
+static TEMPLATES: LazyLock<Tera> = LazyLock::new(|| {
+    let location = "templates/*";
+    let mut tera = tera::Tera::default();
+    tera.register_filter("format", format::format);
+    tera.register_filter("filesize_format", filesize_format::filesize_format); 
+    // tera.autoescape_on(vec![".html", ".sql"]);
+    tera.autoescape_on(Vec::<&str>::default());
+
+    tera.load_from_glob(location).unwrap();
+    tera
+});
+
+
 
 pub async fn webapp(State(state): State<WebAppState>) -> Response {
     let config = state.config;
@@ -150,20 +119,6 @@ pub async fn cache(State(state): State<WebAppState>) -> Response {
             }
         }
         Err(e) => internal_server_error(e),
-    }
-}
-
-fn with_leading_zeros(
-    v: &tera::Value,
-    _: &HashMap<String, tera::Value>,
-) -> tera::Result<tera::Value> {
-    match v {
-        tera::Value::Array(_)
-        | tera::Value::Object(_)
-        | tera::Value::Bool(_)
-        | tera::Value::Null => Err(tera::Error::msg("Invalid value to call this filter with")),
-        tera::Value::String(s) => Ok(tera::Value::String(format!("{:02}", s))),
-        tera::Value::Number(n) => Ok(tera::Value::String(format!("{:02}", n.as_f64().unwrap()))),
     }
 }
 

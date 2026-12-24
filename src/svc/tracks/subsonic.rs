@@ -1,40 +1,20 @@
-use std::{
-    env,
-    path::PathBuf,
-    sync::Arc,
-    time::Duration,
-};
+use std::{env, path::PathBuf, sync::Arc, time::Duration};
 
 use crate::{
-    config::{
-        self,
-        CachingStrategy,
-    },
+    config::{self, CachingStrategy},
     svc::{
         ServiceFactory,
         error::SvcError,
         tracks::{
-            MetaData,
-            Playable,
-            PlayableSourceProvider,
-            Playlist,
-            TrackSourceError,
+            MetaData, Playable, PlayableSourceProvider, Playlist, TrackSourceError,
             TracklistSourceProvider,
             playable::CachingStreamingSubsonicMusicSource,
-            playback_strategy::{
-                DownloadWhileStreaming,
-                StreamOnly,
-            },
+            playback_strategy::{DownloadWhileStreaming, StreamOnly},
         },
     },
 };
 use reqwest::blocking::Client as ReqwestClient;
-use sunk::{
-    Media,
-    collections::playlist::get_playlists,
-    search,
-    song::Song,
-};
+use sunk::{Media, collections::playlist::get_playlists, search, song::Song};
 
 /// Audio source wrapping a [`sunk::Client`].
 #[derive(Debug, Clone)]
@@ -143,7 +123,17 @@ impl TracklistSourceProvider for SubsonicMusicSource {
         tokio::task::block_in_place(move || -> Result<Vec<Playlist>, SvcError> {
             let playlists = get_playlists(&client, None)
                 .map_err(|e| SvcError::Source(TrackSourceError::SubsonicSourceError(e)))?;
-            Ok(playlists.iter().map(From::from).collect())
+
+            let mut all = Vec::with_capacity(playlists.len());
+            for p in playlists {
+                let mut playlist = Playlist::from(&p);
+                match p.songs(&client) {
+                    Ok(s) => playlist.tracks = s.iter().map(From::from).collect(),
+                    Err(e) => tracing::warn!(?e, playlist=p.name, "unable to fetch songs for playlist"),
+                }
+                all.push(playlist);
+            }
+            Ok(all)
         })
     }
 
