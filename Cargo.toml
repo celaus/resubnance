@@ -4,69 +4,79 @@ version = "0.7.0"
 edition = "2024"
 license-file = "LICENSE"
 
-[[bin]]
-name = "resubnance-server"
-path = "src/bin/server.rs"
-
 [lib]
 name = "resubnance"
 path = "src/lib.rs"
 
+[[bin]]
+name = "resubnance-server"
+path = "src/bin/server.rs"
+
 [dependencies]
-axum = { version = "*", features = [
-    "ws",
-    "http1",
-    "tracing",
-    "tower-log",
-    "matched-path"
-], default-features = false }
-rodio = { version = "0.22.1", features = [
-    "tracing",
-    "playback",
-    "symphonia-all",
-    # "pulseaudio",
-], default-features = false }
-sunk = { git = "https://github.com/celaus/sunk", branch = "update-reqwest", features = [
-    "rustls",
-] }
-reqwest = { version = "0.13.4", features = [
-    "rustls",
+arc-swap = "1"
+axum = { version = "*", default-features = false, features = ["http1", "matched-path", "tower-log", "tracing", "ws"] }
+figment = { version = "0.10", features = ["env", "toml"] }
+futures = "0.3"
+http = "1.4"
+reqwest = {
+  version = "0.13.4",
+  default-features = false,
+  features = [
     "blocking",
     "multipart",
-], default-features = false }
+    "rustls",
+  ]
+}
+rodio = {
+  version = "0.23",
+  default-features = false,
+  features = [
+    "playback",
+    "symphonia-all",
+    "tracing",
+    # "pulseaudio",
+  ]
+}
+schemars = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+serde_with = { version = "3", features = ["macros"] }
+sunk = {
+  git = "https://github.com/celaus/sunk",
+  branch = "update-reqwest",
+  features = [
+    "rustls",
+  ]
+}
+tera = { version = "2", features = ["glob_fs"] }
+tera-contrib = { version = "0", features = ["filesize_format", "format"], default-features = false }
+thiserror = "2"
 # poem = { version = "3", default-features = false, features = [
 #     "rustls",
 #     "websocket",
 #     "static-files",
 # ] }
-tokio = { version = "1", default-features = false, features = [
-    "rt-multi-thread",
+tokio = {
+  version = "1",
+  default-features = false,
+  features = [
     "fs",
+    "rt-multi-thread",
     "sync",
-] }
+  ]
+}
+toml = "0.8"
+tower-http = { version = "0.6", default-features = false, features = ["fs", "trace"] }
 tracing = "0.1"
 tracing-subscriber = "0.3"
-uuid = { version = "1", features = ["v4"] }
-futures = "0.3"
-serde = { version = "1", features = ["derive", "rc"] }
-serde_json = "1"
-tera = "1"
-lazy_static = "*"
-figment = { version = "0.10", features = ["toml", "env"] }
-toml = "0.8"
-thiserror = "2"
 url = { version = "2", features = ["serde"] }
-serde_with = { version = "3", features = ["macros"] }
-arc-swap = "1"
-schemars = "1"
-tower-http = {version = "0.6", features = ["fs", "trace"], default-features = false}
-http = "1.4"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+http = "1"
+tokio-tungstenite = "0.27"
 
 [patch.crates-io]
 # https://github.com/RustAudio/cpal/issues/1134 (not yet released to rodio)
 # cpal = { git = "https://github.com/RustAudio/cpal" }
 # alsa = { git = "https://github.com/roderickvd/alsa-rs", branch = "fix/htstamp-time64-overflow" }
-
-[dev-dependencies]
-tokio-tungstenite = "0.27"
-http = "1"
