@@ -1,36 +1,62 @@
 use std::error::Error;
 use std::sync::LazyLock;
-use std::{collections::BTreeMap, env, fs, io, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    env,
+    fs,
+    io,
+    path::PathBuf,
+};
 
 use crate::web::WebAppState;
 use crate::{
-    config::{self},
+    config::{
+        self,
+    },
     svc::{
         ServiceFactory,
-        tracks::{MUSIC_FORMAT_EXT, TracklistSourceProvider, subsonic::SubsonicMusicSourceFactory},
+        tracks::{
+            MUSIC_FORMAT_EXT,
+            TracklistSourceProvider,
+            subsonic::SubsonicMusicSourceFactory,
+        },
     },
 };
-use axum::extract::{Path, State};
-use axum::response::{Html, IntoResponse, Response};
+use axum::extract::{
+    Path,
+    State,
+};
+use axum::response::{
+    Html,
+    IntoResponse,
+    Response,
+};
 use http::StatusCode;
-use serde::{Deserialize, Serialize};
-use tera::{Context, Tera};
+use serde::{
+    Deserialize,
+    Serialize,
+};
+use tera::{
+    Context,
+    Tera,
+};
 
-use tera_contrib::{format, filesize_format};
-    
+use tera_contrib::{
+    filesize_format,
+    format,
+};
+
 static TEMPLATES: LazyLock<Tera> = LazyLock::new(|| {
     let location = "templates/*";
     let mut tera = tera::Tera::default();
     tera.register_filter("format", format::format);
-    tera.register_filter("filesize_format", filesize_format::filesize_format); 
+    tera.register_filter("filesize_format", filesize_format::filesize_format);
     // tera.autoescape_on(vec![".html", ".sql"]);
     tera.autoescape_on(Vec::<&str>::default());
 
     tera.load_from_glob(location).unwrap();
     tera
 });
-
-
 
 pub async fn webapp(State(state): State<WebAppState>) -> Response {
     let config = state.config;

@@ -53,8 +53,8 @@
 								<td class="track-artist">{{ track.artist }}</td>
 								<td class="track-title">{{ track.title }}</td>
 								<td class="num">{{ track.size | filesize_format(binary=false) }}</td>
-								<td class="num">{{ track.duration / 60 | round(method="floor") | int }}:{{ track.duration % 60 | int | format(spec="02") }}</td>
-								<td><button class="btn-del" data-id="{{ id }}" onclick="deleteTrack('{{ id }}')">Delete</button></td>
+								<td class="num">{{ (track.duration / 60) | round(method="floor") | int }}:{{ (track.duration % 60) | int | format(spec="02") }}</td>
+								<td><button class="btn-del" data-id="{{ id }}" onclick="deleteTrack('{{ id }}')">X</button></td>
 							</tr>
 							{% endfor %}
 							<tr class="total-row">

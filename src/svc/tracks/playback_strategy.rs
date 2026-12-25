@@ -125,7 +125,6 @@ impl PlaybackStrategyAdapter for DownloadWhileStreaming {
 
 impl Drop for DownloadWhileStreaming {
     fn drop(&mut self) {
-        debug!("dropping cache");
         if !self.completed.load(Relaxed) {
             let _ = fs::remove_file(self.download_to.clone());
             debug!("deleted cached file because it's incomplete: {:?}", self);

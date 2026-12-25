@@ -416,6 +416,10 @@ function renderQueue(queue) {
   const data = queue.meta;
   const panel = document.getElementById("queuePanel");
   const tracks = Array.isArray(data) ? data : [];
+  const totalDuration = tracks.reduce((sum, t) => {
+    const duration = Number(t.duration);
+    return sum + (isFinite(duration) && duration > 0 ? duration : 0);
+  }, 0);
 
   const tracksHtml = tracks.length ? tracks
     .map((t, idx) => {
@@ -423,13 +427,15 @@ function renderQueue(queue) {
       const isDownloading = queue.downloading && queue.downloading.includes(t.id);
       const label_ = (t.title || t.name || JSON.stringify(t));
       const label = label_.length > 100 ? label_.substring(0, 97) + "..." : label_;
+      const duration = Number(t.duration);
 
       return `<div class="queue-track ${isPlaying ? "playing" : ""}" draggable="true" data-idx="${idx}" data-id="${escHtml(t.id)}">
                         <span class="drag-handle">&#8942;</span>
                         <span class="eq"><i></i><i></i><i></i></span>
                         <span class="queue-label">${escHtml(label)}</span>
+                        <span class="queue-duration">${formatTime(duration)}</span>
 
-                        <span class="delete-track"><a class="delete-icon" onclick="removeFromQueue(${idx})" title="Remove from queue" aria-label="Remove from queue">&#10060;</a></span>
+                        <span class="delete-track"><a class="delete-icon" onclick="removeFromQueue(${idx})" title="Remove from queue" aria-label="Remove from queue">X</a></span>
                         ${isDownloading ? '<span class="spinner spinner-sm"></span>' : ""}
                     </div>`;
     })
@@ -437,7 +443,7 @@ function renderQueue(queue) {
 
   panel.innerHTML = `
                 <div class="queue-header">
-                    <h2 class="panel-title">Queue${tracks.length ? ` (${tracks.length})` : ""}</h2>
+                    <h2 class="panel-title">Queue${tracks.length ? ` (${tracks.length}) · ${formatTime(totalDuration)}` : ""}</h2>
                     <button class="btn btn-sm" id="queueClearBtn">Clear</button>
                 </div>
                 <div id="queueTracks" class="queue-tracks">

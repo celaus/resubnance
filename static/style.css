@@ -323,6 +323,14 @@ header {
     text-overflow: ellipsis;
 }
 
+.queue-track .queue-duration {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 .queue-track .delete-track {
     color: var(--text);
     display: inline-flex;
